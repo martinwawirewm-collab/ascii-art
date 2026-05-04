@@ -5,7 +5,8 @@ import (
 	"testing"
 )
 
-const testBannerPath = "../printer/standard.txt"
+// go test runs with working directory = ascii/, so path goes up one level to reach banner/.
+const testBannerPath = "../banner/standard.txt"
 
 func TestLoad(t *testing.T) {
 	chars, err := Load(testBannerPath)
@@ -32,6 +33,7 @@ func TestRenderEmpty(t *testing.T) {
 
 func TestRenderNewlineOnly(t *testing.T) {
 	chars, _ := Load(testBannerPath)
+	// Pass a real newline — same as what main.go delivers after its ReplaceAll.
 	out := Render(chars, "\n")
 	if out != "\n" {
 		t.Errorf("expected single newline, got %q", out)
@@ -49,6 +51,7 @@ func TestRenderHello(t *testing.T) {
 
 func TestRenderNewlineSplit(t *testing.T) {
 	chars, _ := Load(testBannerPath)
+	// Real newline between Hello and There — mirrors what main.go passes to Render.
 	out := Render(chars, "Hello\nThere")
 	lines := strings.Split(strings.TrimRight(out, "\n"), "\n")
 	if len(lines) != CharHeight*2 {

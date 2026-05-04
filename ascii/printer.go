@@ -7,6 +7,7 @@ import (
 
 const CharHeight = 8
 
+// Load reads a banner file and returns a map of rune -> 8 glyph lines.
 func Load(filename string) (map[rune][]string, error) {
 	data, err := os.ReadFile(filename)
 	if err != nil {
@@ -27,12 +28,22 @@ func Load(filename string) (map[rune][]string, error) {
 	return chars, nil
 }
 
+// Render builds the ASCII art string from a pre-loaded char map and input.
+// Input is split on real newline characters (\n).
+// main.go is responsible for converting the shell's literal \n into real newlines
+// before calling Render.
 func Render(chars map[rune][]string, input string) string {
-	var sb strings.Builder
+	if input == "" {
+		return ""
+	}
+
 	inputLines := strings.Split(input, "\n")
+
+	var sb strings.Builder
 
 	for i, line := range inputLines {
 		if line == "" {
+			// Empty segment — write a blank line, but not after the last segment.
 			if i < len(inputLines)-1 {
 				sb.WriteString("\n")
 			}
